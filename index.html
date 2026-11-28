@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weatherly — Prakiraan Cuaca</title>
+<style>
+:root{--ink:#563348;--muted:#98788b;--line:#f3dce8;--blue:#d85f99;--sky:#fff0f6;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(145deg,#fff0f6 0%,#fff8fb 48%,#fceaf3 100%)}
+.wrap{width:min(1050px,calc(100% - 32px));margin:36px auto 50px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;font-size:20px;letter-spacing:-.5px}
+.brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#fff;box-shadow:0 6px 22px #a94c791a;font-size:23px}
+.pill{font-size:12px;color:#24724b;background:#e3f7ed;border:1px solid #c9eedb;border-radius:99px;padding:7px 11px;font-weight:700}
+.hero{background:linear-gradient(120deg,#8e426b,#c45b8c 58%,#e58bb2);border-radius:28px;padding:30px;color:white;box-shadow:0 18px 45px #b34d8026;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:#ffffff0d;right:-75px;top:-145px}
+.eyebrow{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#ffe0ed;font-weight:750}
+h1{font-size:clamp(27px,4vw,39px);letter-spacing:-1.2px;margin:9px 0 7px}
+.sub{color:#ffeaf2;margin:0;font-size:14px}
+.search{display:flex;gap:10px;margin-top:25px;max-width:620px;position:relative;z-index:1}
+input{min-width:0;flex:1;border:1px solid #ffffff55;background:#fffafd;border-radius:13px;padding:14px 16px;font-size:15px;color:#172b4d;outline:none}
+input:focus{box-shadow:0 0 0 3px #f5b8d188}
+button{border:0;border-radius:13px;background:#ffe0a8;color:#694052;padding:0 20px;font-size:14px;font-weight:800;cursor:pointer;transition:.2s}
+button:hover{filter:brightness(1.04);transform:translateY(-1px)}
+button:disabled{opacity:.65;cursor:wait;transform:none}
+.hint{font-size:12px;color:#ffe4ef;margin:10px 0 0;position:relative;z-index:1}
+.status{margin:17px 2px 0;color:#8b6178;font-size:13px;min-height:20px}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:18px}
+.card{background:#fff;border:1px solid #e8eef6;border-radius:22px;padding:23px;box-shadow:0 8px 28px #294e7810}
+.current{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.place{font-size:13px;color:var(--muted);font-weight:650}
+.condition{font-size:18px;font-weight:750;margin-top:7px}
+.temp{font-size:64px;line-height:1;font-weight:850;letter-spacing:-3px;margin:15px 0 7px}
+.feels{font-size:13px;color:var(--muted)}
+.weather-icon{font-size:78px;filter:drop-shadow(0 8px 10px #4d78a522)}
+.section-title{font-size:17px;font-weight:800;margin:0 0 17px;letter-spacing:-.3px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.metric{background:#fff5f9;border-radius:15px;padding:15px}
+.metric .label{font-size:12px;color:var(--muted);margin-bottom:8px}
+.metric .value{font-size:19px;font-weight:800}
+.metric .emoji{margin-right:6px}
+.forecast-card{margin-top:18px}
+.forecast{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}
+.day{background:#fff7fa;border:1px solid #f7e6ee;border-radius:15px;text-align:center;padding:14px 7px}
+.day-name{font-size:12px;color:var(--muted);font-weight:700}
+.day-icon{font-size:27px;margin:10px 0}
+.day-desc{font-size:10px;color:var(--muted);min-height:25px}
+.temps{font-size:13px;font-weight:800;margin-top:7px}
+.rain{font-size:11px;color:#d85f99;margin-top:7px}
+footer{text-align:center;color:#a98a9b;font-size:11px;margin:20px 0 0;line-height:1.7}
+.hidden{display:none!important}
+@media(max-width:700px){.wrap{margin:20px auto 32px}.hero{padding:23px 20px;border-radius:23px}.grid{grid-template-columns:1fr}.forecast{grid-template-columns:repeat(4,1fr)}.temp{font-size:56px}.search{gap:8px}button{padding:0 14px}}
+@media(max-width:420px){.forecast{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start}.pill{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="brand-mark">🌤️</div> weatherly</div>
+    <div class="pill">● DATA CUACA LIVE</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Your personal weather dashboard</div>
+    <h1>Cuaca hari ini,<br>di kota pilihanmu.</h1>
+    <p class="sub">Cari kota mana saja dan lihat kondisi cuaca serta prakiraan 7 hari.</p>
+    <form class="search" id="searchForm">
+      <input id="cityInput" type="text" value="Cikarang" placeholder="Contoh: Bandung, Tokyo, London..." aria-label="Nama kota" autocomplete="off">
+      <button id="searchButton" type="submit">Cari cuaca ↗</button>
+    </form>
+    <p class="hint">Tips: ketik nama kota, lalu tekan Enter atau klik Cari cuaca.</p>
+  </section>
+
+  <div class="status" id="status" role="status">Memuat cuaca Cikarang...</div>
+
+  <main id="weatherContent" class="hidden">
+    <div class="grid">
+      <section class="card">
+        <div class="current">
+          <div>
+            <div class="place" id="placeName">—</div>
+            <div class="condition" id="condition">—</div>
+            <div class="temp"><span id="temperature">—</span><span style="font-size:.48em;vertical-align:top">°C</span></div>
+            <div class="feels" id="feels">—</div>
+          </div>
+          <div class="weather-icon" id="weatherIcon">🌤️</div>
+        </div>
+      </section>
+      <section class="card">
+        <h2 class="section-title">Detail cuaca</h2>
+        <div class="metrics">
+          <div class="metric"><div class="label">💧 Kelembapan</div><div class="value" id="humidity">—</div></div>
+          <div class="metric"><div class="label">💨 Kecepatan angin</div><div class="value" id="wind">—</div></div>
+          <div class="metric"><div class="label">☁️ Tutupan awan</div><div class="value" id="cloud">—</div></div>
+          <div class="metric"><div class="label">🌧️ Curah hujan</div><div class="value" id="rain">—</div></div>
+        </div>
+      </section>
+    </div>
+    <section class="card forecast-card">
+      <h2 class="section-title">Prakiraan 7 hari</h2>
+      <div class="forecast" id="forecast"></div>
+    </section>
+  </main>
+
+  <footer>
+    Sumber data: Open-Meteo · Prakiraan merupakan estimasi dan dapat berubah.<br>
+    Weatherly dibuat untuk pembelajaran dan informasi cuaca.
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const weatherMap = {
+  0:["Cerah","☀️"],1:["Cerah berawan","🌤️"],2:["Berawan sebagian","⛅"],3:["Mendung","☁️"],
+  45:["Berkabut","🌫️"],48:["Kabut tebal","🌫️"],
+  51:["Gerimis ringan","🌦️"],53:["Gerimis","🌦️"],55:["Gerimis lebat","🌧️"],
+  56:["Gerimis beku ringan","🌧️"],57:["Gerimis beku lebat","🌧️"],
+  61:["Hujan ringan","🌦️"],63:["Hujan sedang","🌧️"],65:["Hujan lebat","🌧️"],
+  66:["Hujan beku ringan","🌧️"],67:["Hujan beku lebat","🌧️"],
+  71:["Salju ringan","🌨️"],73:["Salju sedang","🌨️"],75:["Salju lebat","❄️"],77:["Butiran salju","🌨️"],
+  80:["Hujan lokal ringan","🌦️"],81:["Hujan lokal sedang","🌧️"],82:["Hujan lokal lebat","⛈️"],
+  85:["Hujan salju ringan","🌨️"],86:["Hujan salju lebat","❄️"],
+  95:["Badai petir","⛈️"],96:["Badai petir + hujan es","⛈️"],99:["Badai petir kuat","⛈️"]
+};
+function describe(code){return weatherMap[code] || ["Kondisi tidak diketahui","🌡️"];}
+function dayName(dateString,index){
+  if(index===0) return "Hari ini";
+  const d = new Date(dateString+"T12:00:00");
+  return new Intl.DateTimeFormat("id-ID",{weekday:"short"}).format(d);
+}
+function dateLabel(dateString){
+  return new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short"}).format(new Date(dateString+"T12:00:00"));
+}
+async function getWeather(city){
+  $("searchButton").disabled = true;
+  $("searchButton").textContent = "Mencari...";
+  $("status").textContent = "Sedang mencari lokasi dan mengambil data cuaca...";
+  $("weatherContent").classList.add("hidden");
+  try{
+    const geoURL = new URL("https://geocoding-api.open-meteo.com/v1/search");
+    geoURL.search = new URLSearchParams({name:city,count:"1",language:"id",format:"json"});
+    const geoResponse = await fetch(geoURL);
+    if(!geoResponse.ok) throw new Error("Layanan pencarian lokasi sedang bermasalah.");
+    const geo = await geoResponse.json();
+    if(!geo.results || !geo.results.length) throw new Error("Kota tidak ditemukan. Coba nama kota lain.");
+
+    const loc = geo.results[0];
+    const params = new URLSearchParams({
+      latitude:loc.latitude, longitude:loc.longitude,
+      current:"temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,showers,weather_code,cloud_cover,wind_speed_10m",
+      daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+      forecast_days:"7", timezone:"auto"
+    });
+    const response = await fetch("https://api.open-meteo.com/v1/forecast?"+params);
+    if(!response.ok) throw new Error("Data cuaca tidak dapat diambil saat ini.");
+    const data = await response.json();
+    const c = data.current;
+    const [desc,icon] = describe(c.weather_code);
+
+    $("placeName").textContent = [loc.name,loc.admin1,loc.country].filter(Boolean).join(", ");
+    $("condition").textContent = desc;
+    $("temperature").textContent = Math.round(c.temperature_2m);
+    $("feels").textContent = `Terasa seperti ${Math.round(c.apparent_temperature)}°C · ${c.time.replace("T"," ")}`;
+    $("weatherIcon").textContent = icon;
+    $("humidity").textContent = c.relative_humidity_2m+"%";
+    $("wind").textContent = c.wind_speed_10m+" km/jam";
+    $("cloud").textContent = c.cloud_cover+"%";
+    $("rain").textContent = c.precipitation+" mm";
+
+    $("forecast").innerHTML = data.daily.time.map((date,i)=>{
+      const [d,ico] = describe(data.daily.weather_code[i]);
+      const rainChance = data.daily.precipitation_probability_max[i];
+      return `<article class="day">
+        <div class="day-name">${dayName(date,i)}</div>
+        <div style="font-size:10px;color:#8996a9">${dateLabel(date)}</div>
+        <div class="day-icon">${ico}</div>
+        <div class="day-desc">${d}</div>
+        <div class="temps">${Math.round(data.daily.temperature_2m_max[i])}° <span style="color:#8b98aa">${Math.round(data.daily.temperature_2m_min[i])}°</span></div>
+        <div class="rain">💧 ${rainChance==null?"—":rainChance+"%"}</div>
+      </article>`;
+    }).join("");
+
+    $("status").textContent = "Prakiraan berhasil diperbarui untuk "+loc.name+".";
+    $("weatherContent").classList.remove("hidden");
+  }catch(error){
+    $("status").textContent = "⚠️ "+error.message;
+  }finally{
+    $("searchButton").disabled = false;
+    $("searchButton").textContent = "Cari cuaca ↗";
+  }
+}
+$("searchForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  const city = $("cityInput").value.trim();
+  if(city) getWeather(city);
+  else $("status").textContent = "Masukkan nama kota terlebih dahulu.";
+});
+getWeather("Cikarang");
+</script>
+</body>
+</html>
